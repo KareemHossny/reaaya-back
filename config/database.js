@@ -8,8 +8,7 @@ const connectDB = async () => {
     console.log('Supabase PostgreSQL Connected successfully');
     await createAdminUser();
   } catch (error) {
-    console.error('Database connection error:', error);
-    process.exit(1);
+    console.error('Database connection error:', error.message || error);
   }
 };
 

@@ -4,11 +4,10 @@ const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
-  console.error('Missing Supabase environment variables');
-  process.exit(1);
+  console.error('Missing Supabase environment variables (SUPABASE_URL / SUPABASE_SERVICE_KEY)');
 }
 
-const supabase = createClient(supabaseUrl, supabaseKey, {
+const supabase = createClient(supabaseUrl || '', supabaseKey || '', {
   auth: { persistSession: false }
 });
 

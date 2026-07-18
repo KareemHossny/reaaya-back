@@ -12,18 +12,28 @@ connectDB();
 
 const app = express();
 
+// ========== CORS (must run before everything else) ========== //
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'https://reaaya-front.vercel.app'
+];
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
+  credentials: true
+};
+
+app.use(cors(corsOptions));
+
 // ========== الأمان الأساسي ========== //
 app.use(express.json({ limit: '10mb', strict: true }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-
-app.use(cors({
-  origin: [
-    'http://localhost:3000',
-    'http://localhost:3001',
-    'https://reaaya-front.vercel.app'
-  ],
-  credentials: true
-}));
 
 
 
@@ -60,12 +70,20 @@ app.get('/', (req, res) => {
   });
 });
 
+// معالج الأخطاء العام
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err.message || err);
+  res.status(500).json({ success: false, message: err.message || 'Internal Server Error' });
+});
+
 const PORT = process.env.PORT || 5000;
 
 // التصدير لـ Vercel
 module.exports = app;
 
-// التشغيل المحلي فقط
+// التشغيل المحلي فقط (Vercel لا يستخدم app.listen)
+if (process.env.NODE_ENV !== 'production' && require.main === module) {
   app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
   });
+}
