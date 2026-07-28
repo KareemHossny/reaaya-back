@@ -2,7 +2,7 @@
 
 ![Node](https://img.shields.io/badge/Backend-Node.js-green)
 ![Express](https://img.shields.io/badge/Framework-Express_5-yellow)
-![MongoDB](https://img.shields.io/badge/Database-MongoDB-brightgreen)
+![Supabase](https://img.shields.io/badge/Database-Supabase_PostgreSQL-3ECF8E)
 ![JWT](https://img.shields.io/badge/Auth-JWT-orange)
 ![Cloudinary](https://img.shields.io/badge/Storage-Cloudinary-blueviolet)
 ![Vercel](https://img.shields.io/badge/Deployment-Vercel-black)
@@ -13,17 +13,17 @@ Re3aya Backend is a RESTful API for hospital appointment management, supporting 
 
 ## 🚀 Live API
 
-Backend API: https://re3aya-backend.vercel.app/api  
+Backend API: https://reaaya-back.vercel.app/api  
 
 ---
 
 ## 🛠 Tech Stack
 
 - Node.js
-- Express 5
-- Mongoose
-- JWT Authentication
-- bcryptjs
+- Express 5 (serverless on Vercel via `@vercel/node`)
+- Supabase PostgreSQL (service_role key, custom JWT auth, no RLS)
+- JWT Authentication + bcryptjs
+- Google OAuth
 - Multer + Cloudinary (Image Upload)
 - express-rate-limit + hpp
 - CORS allowlist
@@ -34,24 +34,37 @@ Backend API: https://re3aya-backend.vercel.app/api
 
 ```
 back/
-├── config/       # DB + Cloudinary config
+├── config/       # Supabase + Cloudinary config
 ├── controllers/  # Business logic per domain
-├── middleware/   # Auth, RBAC, upload
-├── models/       # MongoDB schemas
+├── middleware/    # Auth, RBAC, upload
 ├── routes/       # REST API routes
-├── server.js     # App bootstrap
+├── server.js     # App bootstrap (guarded for serverless)
 └── vercel.json   # Deployment config
 ```
+
+> No models directory — raw SQL queries are used via the Supabase JS client.
 
 ---
 
 ## ⚙️ Installation & Setup
 
 ```bash
-git clone https://github.com/KareemHossny/Re3aya-Backend.git
-cd back
+git clone https://github.com/KareemHossny/reaaya-back.git
+cd reaaya-back
 npm install
 npm run dev
+```
+
+Before running, apply the schema to your Supabase project:
+
+```bash
+psql -U your_user -d your_db -f supabase-schema.sql
+```
+
+Seed mock data (optional, password `Password123` for all mock users):
+
+```bash
+psql -U your_user -d your_db -f supabase-mock-data.sql
 ```
 
 Backend `.env` variables:
@@ -59,19 +72,22 @@ Backend `.env` variables:
 ```
 PORT=5000
 NODE_ENV=development
-MONGO_URI=<your_mongo_uri>
+SUPABASE_URL=<your_supabase_url>
+SUPABASE_SERVICE_KEY=<your_service_role_key>
 JWT_SECRET=<your_jwt_secret>
 JWT_EXPIRE=7d
 GOOGLE_CLIENT_ID=<your_google_client_id>
 CLOUDINARY_CLOUD_NAME=<your_cloud_name>
 CLOUDINARY_API_KEY=<your_api_key>
 CLOUDINARY_API_SECRET=<your_api_secret>
-ADMIN_EMAIL=<admin_email>
-ADMIN_PASSWORD=<admin_password>
+ADMIN_EMAIL=admin@re3aya.com
+ADMIN_PASSWORD=<your_admin_password>
 ```
+
+> The admin user is seeded automatically on first server start.
 
 ---
 
 ## 👨‍💻 Author
 
-Kareem Hossny – Full Stack MERN Developer
+Kareem Hossny – Full Stack Developer
